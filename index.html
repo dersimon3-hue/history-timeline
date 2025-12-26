@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reise durch die Geschichte der Menschheit</title>
+    <script src="https://unpkg.com/vis-timeline@7.7.3/standalone/umd/vis-timeline-graph2d.min.js"></script>
+    <link href="https://unpkg.com/vis-timeline@7.7.3/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background: #111;
+        }
+        
+        .header {
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6)),
+                        url('Images/Header_Image.png');
+            background-size: cover;
+            background-position: center;
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2em;
+            opacity: 0.95;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .controls-wrapper {
+            background: #1a1a1a;
+            padding: 20px 30px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .period-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(36, 36, 36, 0.8);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        
+        .btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+     .btn.period-ancient {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+                url('Images/Ancient_Image.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn.period-ancient:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn.period-classical {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+                url('Images/Classical_Image.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn.period-classical:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn.period-medieval {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.2)),
+                url('Images/Medieval_Image.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn.period-medieval:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn.period-renaissance {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+                url('Images/Renaissance_Image.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn.period-renaissance:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn.period-industrial {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+                url('Images/Industrial_Image.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn.period-industrial:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn.period-modern {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5)),
+                url('Images/Modern_Image.png');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn.period-modern:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+
+.search-container {
+    margin: 10px 0;
+}
+
+#eventSearch {
+    padding: 6px 10px;
+    width: 260px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: rgba(0, 0, 0, 0.3);
+    color: #fff;
+}
+
+#eventSearch::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-zoom {
+        background: rgba(42, 42, 42, 0.8);
+        padding: 6px 12px;
+        font-size: 14px;
+        border-radius: 8px;
+        min-width: 32px;
+        }
+
+        
+        .btn-zoom:hover {
+            background: #333;
+            transform: translateY(0);
+        }
+        
+        .zoom-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .zoom-slider {
+        width: 120px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(51, 51, 51, 0.8);
+        outline: none;
+        -webkit-appearance: none;
+        }
+
+        
+        .zoom-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.6);
+        }
+
+        
+        .zoom-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .zoom-label {
+            color: #999;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 50px;
+        }
+
+        .zoom-reset-btn {
+        margin-left: 6px;
+        padding: 2px 6px;
+        font-size: 10px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(0, 0, 0, 0.35);
+        color: #ddd;
+        cursor: pointer;
+        line-height: 1;
+        transition: background 0.2s, transform 0.1s, border-color 0.2s;
+        }
+
+        .zoom-reset-btn:hover {
+        background: rgba(255, 255, 255, 0.10);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: translateY(-1px);
+        }
+
+        .zoom-reset-btn:active {
+        transform: translateY(0);
+        }
+
+        
+        #visualization {
+            width: 100%;
+            height: 650px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* Basis-Hintergrund */
+        .timeline-bg-base {
+            background-color: #111111;
+        }
+
+        /* Frühzeit: leicht bläulich */
+        .timeline-bg-fruehzeit {
+            background-color: #131824;
+        }
+
+        /* Antike: leicht warm */
+        .timeline-bg-antike {
+            background-color: #1f1814;
+        }
+
+        /* Mittelalter: kühles Dunkelblau */
+        .timeline-bg-mittelalter {
+            background-color: #151b24;
+        }
+
+        /* Renaissance */
+        .timeline-bg-renaissance {
+            background-color: #141f18;
+        }
+
+        /* Industrialisierung */
+        .timeline-bg-industrialisierung {
+            background-color: #201714;
+        }
+
+        /* Moderne */
+        .timeline-bg-moderne {
+            background-color: #181a1f;
+        }
+        
+        .info-panel {
+            padding: 40px;
+            background: #1a1a1a;
+            border-top: 1px solid #2a2a2a;
+        }
+        
+        .info-panel h2 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+            font-weight: 700;
+        }
+        
+        .info-panel p {
+            color: #999;
+            line-height: 1.8;
+            font-size: 1em;
+            max-width: 900px;
+        }
+        
+        .info-panel strong {
+            color: #ccc;
+            font-weight: 600;
+        }
+        
+        /* Timeline styling */
+        .vis-timeline {
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .vis-item {
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            font-weight: 600;
+            font-size: 11px;
+            padding: 10px 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            min-width: 100px;
+            max-width: 180px;
+            text-align: center;
+        }
+
+        .vis-item:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .vis-item.vis-selected {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Hide the weird connector lines and bars */
+        .vis-item-overflow {
+            display: none !important;
+        }
+
+        .vis-line {
+            display: none !important;
+        }
+
+        .vis-dot {
+            display: none !important;
+        }
+
+        /* Event modal */
+        .event-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .event-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-content {
+            background: #141414;
+            padding: 0;
+            border-radius: 24px;
+            max-width: 580px;
+            width: 90%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8),
+                        0 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-header {
+            padding: 32px 32px 24px;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-era-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .modal-era-badge.ancient {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.2), rgba(161, 98, 7, 0.2));
+            color: #fbbf24;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .modal-era-badge.classical {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.2));
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .modal-era-badge.medieval {
+            background: linear-gradient(135deg, rgba(107, 114, 128, 0.2), rgba(75, 85, 99, 0.2));
+            color: #9ca3af;
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+
+        .modal-era-badge.renaissance {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(126, 34, 206, 0.2));
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .modal-era-badge.industrial {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(194, 65, 12, 0.2));
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .modal-era-badge.modern {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(29, 78, 216, 0.2));
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        .modal-content.ancient {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.95)),
+                        url('Images/Ancient_Image.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-content.classical {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.95)),
+                        url('Images/Classical_Image.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-content.medieval {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.95)),
+                        url('Images/Medieval_Image.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-content.renaissance {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.95)),
+                        url('Images/Renaissance_Image.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-content.industrial {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.95)),
+                        url('Images/Industrial_Image.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .modal-content.modern {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.85), rgba(20, 20, 20, 0.95)),
+                        url('Images/Modern_Image.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+
+        .modal-title {
+            font-size: 1.75em;
+            margin: 0;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .modal-date {
+            color: #888;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 28px 32px 36px;
+        }
+
+        .modal-description {
+            line-height: 1.85;
+            color: #a1a1aa;
+            font-size: 1.05em;
+            margin: 0;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Reise durch die Geschichte der Menschheit</h1>
+            <p>Für die beste Freundin aller Zeiten. Ich liebe dich über alles! </p>
+        </div>
+        
+        <div class="controls-wrapper">
+            <div class="period-controls">
+                <button class="btn period-ancient" onclick="goToAncient()">Frühzeit</button>
+                <button class="btn period-classical" onclick="goToClassical()">Antike</button>
+                <button class="btn period-medieval" onclick="goToMedieval()">Mittelalter</button>
+                <button class="btn period-renaissance" onclick="goToRenaissance()">Renaissance</button>
+                <button class="btn period-industrial" onclick="goToIndustrial()">Industrialisierung</button>
+                <button class="btn period-modern" onclick="goToModern()">Moderne</button>
+            </div>
+
+            <div class="search-container">
+                <input id="eventSearch" type="text" placeholder="Ereignisse suchen …">
+            </div>
+
+            <div class="zoom-controls">
+            <button class="btn btn-zoom" onclick="zoomOut()">−</button>
+            <div class="zoom-slider-container">
+                <span class="zoom-label"> Zoom</span>
+                <input type="range" min="0" max="100" value="50" class="zoom-slider" id="zoomSlider">
+                <!-- Kleiner Reset-Button direkt neben dem Slider -->
+                <button class="zoom-reset-btn" onclick="goToFullView()">↺</button>
+            </div>
+            <button class="btn btn-zoom" onclick="zoomIn()">+</button>
+            </div>
+        </div>
+        
+        <div id="visualization" class="timeline-bg-base"></div>
+        
+        <div class="help-bar">
+            <span><strong>🖱️ Ziehen:</strong> Zeitleiste bewegen</span>
+            <span><strong>🔍 Scroll / Strg+Scroll:</strong> verschieben / zoomen</span>
+            <span><strong>👆 Klick:</strong> Ereignisdetails öffnen</span>
+            <span><strong>🎯 Epochen-Buttons:</strong> zur Epoche springen</span>
+            <span><strong>📊 Regler:</strong> Zoom fein einstellen</span>
+            <span><strong>❤️ Geheimtipp:</strong> Simon fragen!!!</span>
+        </div>
+    </div>
+    
+    <div class="event-modal" id="eventModal" onclick="closeModalBackground(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+        <script src="events.js"></script>
+
+        <script>
+        // Create timeline items
+        var items = new vis.DataSet(timelineEvents);
+
+
+        // Era display names
+        var eraNames = {
+            'ancient': 'Ancient Era',
+            'classical': 'Classical Era',
+            'medieval': 'Medieval Era',
+            'renaissance': 'Renaissance',
+            'industrial': 'Industrial Age',
+            'modern': 'Modern Era'
+        };
+
+        var today = new Date();
+
+        var options = {
+            width: '100%',
+            height: '650px',
+            margin: { item: {horizontal: 10, vertical: 10} },
+            zoomMin: 1000 * 60 * 60 * 24 * 365,
+            zoomMax: 1000 * 60 * 60 * 24 * 365 * 15000,
+            start: new Date(1200, 0, 1),   // linker Rand fest bei -10.000
+            end:   today,                    // rechter Rand = aktuelles Datum
+            orientation: 'both',
+            showCurrentTime: false,
+            stack: true,
+            zoomable: true,
+            zoomKey: 'ctrlKey',
+            horizontalScroll: true
+        };
+
+        // Create Timeline
+        var container = document.getElementById('visualization');
+        var timeline = new vis.Timeline(container, items, options);
+
+        // Beim Laden die gesamte Spanne von -10000 bis heute anzeigen
+        timeline.setWindow(
+            new Date(1200, 0, 1),
+            today,
+            { animation: false }
+        );
+
+        function updateTimelineBackground() {
+            var viz = document.getElementById('visualization');
+            if (!viz || !timeline) return;
+
+            var windowRange = timeline.getWindow();
+            var centerYear = windowRange.start.getFullYear() +
+                (windowRange.end.getFullYear() - windowRange.start.getFullYear()) / 2;
+
+            var newClass = 'timeline-bg-base';
+            if (centerYear < -800) {
+                newClass = 'timeline-bg-fruehzeit';
+            } else if (centerYear < 500) {
+                newClass = 'timeline-bg-antike';
+            } else if (centerYear < 1450) {
+                newClass = 'timeline-bg-mittelalter';
+            } else if (centerYear < 1815) {
+                newClass = 'timeline-bg-renaissance';
+            } else if (centerYear < 1945) {
+                newClass = 'timeline-bg-industrialisierung';
+            } else {
+                newClass = 'timeline-bg-moderne';
+            }
+
+            // alle alten timeline-bg-* Klassen entfernen
+            viz.className = viz.className
+                .split(' ')
+                .filter(function (c) { return !c.startsWith('timeline-bg-'); })
+                .join(' ')
+                .trim();
+
+            viz.classList.add(newClass);
+        }
+
+
+        // Hintergrund setzen
+        updateTimelineBackground();
+
+        timeline.on('rangechange', function () {
+            updateTimelineBackground();
+        });
+
+        // --- Suchfunktion ---
+        // Originaldaten separat speichern
+        var allItems = new vis.DataSet(timelineEvents);
+
+        var searchInput = document.getElementById('eventSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function (e) {
+                var query = e.target.value.toLowerCase().trim();
+
+                if (!query) {
+                    // Suche leer -> alle Events anzeigen
+                    items.clear();
+                    items.add(allItems.get());
+                    return;
+                }
+
+                var filtered = allItems.get().filter(function (item) {
+                    var text = [
+                        item.content || '',
+                        item.eventTitle || '',
+                        item.eventDescription || ''
+                    ].join(' ').toLowerCase();
+
+                    return text.indexOf(query) !== -1;
+                });
+
+                items.clear();
+                items.add(filtered);
+
+                // Optional: Zeitfenster auf Treffer zoomen
+                if (filtered.length > 0) {
+                    var minDate = filtered.reduce(
+                        function (min, it) { return (it.start < min ? it.start : min); },
+                        filtered[0].start
+                    );
+                    var maxDate = filtered.reduce(
+                        function (max, it) { return (it.start > max ? it.start : max); },
+                        filtered[0].start
+                    );
+                    timeline.setWindow(
+                        new Date(minDate.getFullYear() - 10, 0, 1),
+                        new Date(maxDate.getFullYear() + 10, 0, 1)
+                    );
+                }
+            });
+        }
+
+        // Gesamte Zeitleiste anzeigen (Reset-Ansicht)
+        function goToFullView() {
+            var today = new Date();
+
+            timeline.setWindow(
+                new Date(1200, 0, 1),
+                today,
+                { animation: true }
+            );
+
+            var slider = document.getElementById('zoomSlider');
+            if (slider) {
+                slider.value = 50;
+            }
+        }
+
+
+        // Zoom functions
+        function zoomIn() {
+            timeline.zoomIn(0.5);
+            updateZoomSlider();
+        }
+
+        function zoomOut() {
+            timeline.zoomOut(0.5);
+            updateZoomSlider();
+        }
+
+        function setZoomSlider(value) {
+            var slider = document.getElementById('zoomSlider');
+            if (slider) {
+                slider.value = value;
+            }
+        }
+
+
+        // Navigation functions with proper period zooming
+        function goToAncient() {
+            timeline.setWindow(
+                new Date(-100000, 0, 1),
+                new Date(-500, 0, 1),
+                { animation: true }
+            );
+            setZoomSlider(60);
+        }
+
+        function goToClassical() {
+            timeline.setWindow(
+                new Date(-500, 0, 1),
+                new Date(500, 0, 1),
+                { animation: true }
+            );
+            setZoomSlider(70);
+        }
+
+        function goToMedieval() {
+            timeline.setWindow(
+                new Date(500, 0, 1),
+                new Date(1500, 0, 1),
+                { animation: true }
+            );
+            setZoomSlider(70);
+        }
+
+        function goToRenaissance() {
+            timeline.setWindow(
+                new Date(1500, 0, 1),
+                new Date(1800, 0, 1),
+                { animation: true }
+            );
+            setZoomSlider(85);
+        }
+
+        function goToIndustrial() {
+            timeline.setWindow(
+                new Date(1760, 0, 1),
+                new Date(1945, 0, 1),
+                { animation: true }
+            );
+            setZoomSlider(80);
+        }
+
+        function goToModern() {
+            timeline.setWindow(
+                new Date(1945, 0, 1),
+                new Date(2025, 0, 1),
+                { animation: true }
+            );
+            setZoomSlider(75);
+        }
+
+        // Gesamte Zeitleiste anzeigen
+        function goToFullView() {
+            // Passe diese beiden Daten an deine früheste und späteste Zeit an
+            timeline.setWindow(
+                new Date(-3000, 0, 1),  // z.B. 10.000 v. Chr.
+                new Date(2025, 0, 1),    // z.B. Gegenwart
+                { animation: true }
+            );
+            setZoomSlider(50); // Standard-Zoom-Wert
+        }
+
+
+        // Zoom slider functionality
+        var zoomSlider = document.getElementById('zoomSlider');
+        
+        zoomSlider.addEventListener('input', function() {
+            var zoomLevel = this.value / 100;
+            var range = timeline.getWindow();
+            var interval = range.end - range.start;
+            var center = new Date((range.start.valueOf() + range.end.valueOf()) / 2);
+            
+            var newInterval = interval * (2 - zoomLevel * 1.8);
+            timeline.setWindow(
+                new Date(center.valueOf() - newInterval / 2),
+                new Date(center.valueOf() + newInterval / 2)
+            );
+        });
+
+        function updateZoomSlider() {
+            var range = timeline.getWindow();
+            var interval = range.end - range.start;
+            var maxInterval = 1000 * 60 * 60 * 24 * 365 * 15000;
+            var zoomValue = 100 - (interval / maxInterval * 100);
+            zoomSlider.value = Math.max(0, Math.min(100, zoomValue));
+        }
+
+        // Click event for timeline items
+        timeline.on('select', function (properties) {
+            if (properties.items.length > 0) {
+                var item = items.get(properties.items[0]);
+                showModal(
+                    item.eventTitle,
+                    item.eventDate,
+                    item.eventDescription,
+                    item.eraId   // WICHTIG: nicht mehr item.era
+                );
+            }
+        });
+
+        // Modal functions
+        function showModal(title, date, description, eraId) {
+            var modal = document.getElementById('eventModal');
+            var modalBody = document.getElementById('modalBody');
+            var modalContent = document.querySelector('.modal-content');
+
+            // Deutsche Epoche-IDs -> alte CSS-Klassen + Label
+            var eraClass = '';
+            var eraLabel = '';
+
+            if (eraId === 'fruehzeit') {
+                eraClass = 'ancient';
+                eraLabel = 'Frühzeit';
+            } else if (eraId === 'antike' || eraId === 'klassik') {
+                eraClass = 'classical';
+                eraLabel = 'Antike';
+            } else if (eraId === 'mittelalter') {
+                eraClass = 'medieval';
+                eraLabel = 'Mittelalter';
+            } else if (eraId === 'renaissance') {
+                eraClass = 'renaissance';
+                eraLabel = 'Renaissance';
+            } else if (eraId === 'industrialisierung') {
+                eraClass = 'industrial';
+                eraLabel = 'Industrialisierung';
+            } else if (eraId === 'moderne') {
+                eraClass = 'modern';
+                eraLabel = 'Moderne';
+            } else {
+                eraClass = '';
+                eraLabel = eraId || '';
+            }
+
+            // Alte Epoche-Klassen vom Modal entfernen
+            modalContent.classList.remove(
+                'ancient',
+                'classical',
+                'medieval',
+                'renaissance',
+                'industrial',
+                'modern'
+            );
+
+            // Neue Klassen für Hintergrund hinzufügen
+            if (eraClass) {
+                modalContent.classList.add(eraClass);
+            }
+
+            // HTML-Inhalt setzen (wie bei dir vorher)
+            modalBody.innerHTML = `
+                <div class="modal-header">
+                    <span class="modal-era-badge ${eraClass}">${eraLabel} · ${date}</span>
+                    <h2 class="modal-title">${title}</h2>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-description">${description}</p>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('eventModal').classList.remove('active');
+        }
+
+        function closeModalBackground(event) {
+            if (event.target.id === 'eventModal') {
+                closeModal();
+            }
+        }
+
+        // Modal mit ESC schließen (nutzt die bestehende closeModal-Funktion)
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' || event.key === 'Esc') {
+                var modal = document.getElementById('eventModal');
+                if (modal && modal.classList.contains('active')) {
+                    closeModal();
+                }
+            }
+        });
+
+        // Initialize zoom slider
+        updateZoomSlider();
+    </script>
+</body>
+</html>
